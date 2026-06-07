@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Email Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --text-main: #1e293b;
+            --text-light: #475569;
+            --white: #ffffff;
+        }
+
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            font-family: 'Inter', sans-serif; 
+        }
+
+        /* 1. The Vibrant Animated Background */
+        body { 
+            background: linear-gradient(-45deg, #4158D0, #C850C0, #FFCC70, #4158D0);
+            background-size: 400% 400%;
+            animation: moveGradient 15s ease infinite;
+            color: var(--text-main); 
+            min-height: 100vh;
+        }
+
+        @keyframes moveGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* 2. Full-Page Glassmorphism Layout */
+        .container { 
+            width: 100%; 
+            max-width: 1000px; /* Much wider */
+            margin: 0 auto; /* Snaps to top and bottom, removing the "floating" box look */
+            min-height: 100vh; /* Stretches to fill the screen */
+            background: rgba(255, 255, 255, 0.85); /* Frosty glass effect */
+            backdrop-filter: blur(20px); 
+            -webkit-backdrop-filter: blur(20px);
+            padding: 60px 40px; 
+            box-shadow: 0 0 50px rgba(0,0,0,0.15); 
+        }
+
+        .header {
+            margin-bottom: 40px;
+        }
+
+        h1 { 
+            font-size: 36px; 
+            font-weight: 700;
+            background: linear-gradient(to right, #4158D0, #C850C0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            color: var(--text-light);
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .input-group {
+            margin-bottom: 30px;
+        }
+
+        label { 
+            display: block; 
+            font-weight: 700; 
+            margin-bottom: 10px; 
+            color: var(--text-main); 
+            font-size: 15px; 
+        }
+
+        input, textarea { 
+            width: 100%; 
+            padding: 16px 20px; 
+            border: 2px solid rgba(255, 255, 255, 0.5); 
+            border-radius: 16px; 
+            font-size: 16px; 
+            background-color: rgba(255, 255, 255, 0.9);
+            transition: all 0.3s ease; 
+            resize: vertical;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+
+        input:focus, textarea:focus { 
+            border-color: #C850C0; 
+            background-color: var(--white);
+            outline: none; 
+            box-shadow: 0 0 0 4px rgba(200, 80, 192, 0.15); 
+        }
+
+        .btn-group { 
+            display: flex; 
+            gap: 16px; 
+            margin-bottom: 30px; 
+            margin-top: 10px;
+        }
+
+        button { 
+            flex: 1; 
+            padding: 16px; 
+            border: none; 
+            border-radius: 16px; 
+            font-size: 16px; 
+            font-weight: 700; 
+            cursor: pointer; 
+            transition: all 0.3s ease; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-primary { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+            color: white; 
+            box-shadow: 0 10px 20px rgba(118, 75, 162, 0.2);
+        }
+
+        .btn-primary:hover { 
+            transform: translateY(-3px);
+            box-shadow: 0 15px 25px rgba(118, 75, 162, 0.3);
+        }
+
+        .btn-secondary { 
+            background-color: rgba(255, 255, 255, 0.8); 
+            color: var(--text-main); 
+            border: 1px solid #cbd5e1;
+        }
+
+        .btn-secondary:hover { 
+            background-color: white; 
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+
+        .btn-success { 
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); 
+            color: white; 
+            box-shadow: 0 10px 20px rgba(56, 239, 125, 0.2);
+        }
+
+        .btn-success:hover { 
+            transform: translateY(-3px);
+            box-shadow: 0 15px 25px rgba(56, 239, 125, 0.3);
+        }
+
+        .preview-box { 
+            background: var(--white); 
+            border: 1px solid rgba(255,255,255,0.8); 
+            border-radius: 20px; 
+            margin-top: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+            overflow: hidden;
+            display: none; 
+        }
+
+        .preview-header {
+            background: #f8fafc;
+            padding: 16px 24px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mac-dot { width: 12px; height: 12px; border-radius: 50%; }
+        .dot-red { background: #ef4444; }
+        .dot-yellow { background: #f59e0b; }
+        .dot-green { background: #10b981; }
+
+        .preview-content {
+            padding: 30px;
+        }
+
+        .preview-title { 
+            font-weight: 700; 
+            margin-bottom: 20px; 
+            color: var(--text-main); 
+            font-size: 20px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .status-message { 
+            padding: 16px 20px; 
+            border-radius: 12px; 
+            margin-bottom: 30px; 
+            font-size: 15px; 
+            font-weight: 600;
+            display: none; 
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            display: none;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✨ AI Email Agent</h1>
+            <p class="subtitle">Draft, refine, and dispatch professional emails directly from this portal.</p>
+        </div>
+        
+        <div id="status" class="status-message"></div>
+
+        <div class="input-group">
+            <label for="recipient">To (Separate multiple with commas)</label>
+            <input type="text" id="recipient" placeholder="e.g., professor@thapar.edu">
+        </div>
+
+        <div style="display: flex; gap: 16px; margin-bottom: 30px;">
+            <div style="flex: 1;">
+                <label for="cc">Cc (Optional)</label>
+                <input type="text" id="cc" placeholder="e.g., shubham@thapar.edu, ranveer@thapar.edu">
+            </div>
+            <div style="flex: 1;">
+                <label for="bcc">Bcc (Optional)</label>
+                <input type="text" id="bcc" placeholder="e.g., personal-backup@gmail.com">
+            </div>
+        </div>
+        <div class="input-group">
+            <label for="prompt">What is the goal of this email?</label>
+            <textarea id="prompt" rows="3" placeholder="e.g., Request a leave of absence to attend a home registry appointment at the court next Monday..."></textarea>
+        </div>
+
+        <button class="btn-primary" onclick="generateDraft()" id="generateBtn">
+            <span id="genText">Generate Initial Draft</span>
+            <div class="spinner" id="genSpinner"></div>
+        </button>
+
+        <div class="preview-box" id="previewArea">
+            <div class="preview-header">
+                <div class="mac-dot dot-red"></div>
+                <div class="mac-dot dot-yellow"></div>
+                <div class="mac-dot dot-green"></div>
+            </div>
+            
+            <div class="preview-content">
+                <div class="preview-title" id="emailSubject">Subject: </div>
+                <textarea id="emailBody" rows="10" style="background: transparent; border: none; padding: 0; font-size: 16px; line-height: 1.7; margin-bottom: 25px; box-shadow: none;" onfocus="this.style.boxShadow='none'"></textarea>
+                
+                <div class="input-group">
+                    <label for="feedback">🔄 Want modifications? (Optional)</label>
+                    <input type="text" id="feedback" placeholder="e.g., Make it sound more formal, remove the last sentence...">
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn-secondary" onclick="reviseDraft()" id="reviseBtn">
+                        <span id="revText">Refine Draft</span>
+                        <div class="spinner" id="revSpinner" style="border-top-color: #4f46e5;"></div>
+                    </button>
+                    <button class="btn-success" onclick="sendEmail()" id="sendBtn">
+                        <span id="sendText">🚀 Send Email Now</span>
+                        <div class="spinner" id="sendSpinner"></div>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let chatHistory = [];
+
+        function showStatus(text, isError = false) {
+            const status = document.getElementById('status');
+            status.innerText = text;
+            status.style.display = 'block';
+            status.style.backgroundColor = isError ? '#fee2e2' : '#dcfce7';
+            status.style.color = isError ? '#991b1b' : '#166534';
+        }
+
+        function toggleLoading(btnId, textId, spinnerId, isLoading) {
+            document.getElementById(textId).style.display = isLoading ? 'none' : 'inline';
+            document.getElementById(spinnerId).style.display = isLoading ? 'inline-block' : 'none';
+            document.getElementById(btnId).disabled = isLoading;
+        }
+
+        async function generateDraft() {
+            const prompt = document.getElementById('prompt').value;
+            if(!prompt) return alert('Please enter what the email should say.');
+            
+            toggleLoading('generateBtn', 'genText', 'genSpinner', true);
+            showStatus('AI is crafting your email...');
+            
+            chatHistory = [
+                {"role": "system", "content": "You are an expert executive assistant. Create a professional email. Respond ONLY in valid JSON with two keys: 'subject' and 'body'."},
+                {"role": "user", "content": `Initial request: ${prompt}`}
+            ];
+            await fetchAI();
+            toggleLoading('generateBtn', 'genText', 'genSpinner', false);
+        }
+
+        async function reviseDraft() {
+            const feedback = document.getElementById('feedback').value;
+            const currentSubject = document.getElementById('emailSubject').innerText;
+            const currentBody = document.getElementById('emailBody').value;
+            
+            if(!feedback) return alert('Please type what adjustments you want.');
+            
+            toggleLoading('reviseBtn', 'revText', 'revSpinner', true);
+            showStatus('Revising draft based on feedback...');
+
+            chatHistory.push({"role": "assistant", "content": JSON.stringify({subject: currentSubject, body: currentBody})});
+            chatHistory.push({"role": "user", "content": `Please revise based on this: ${feedback}`});
+            await fetchAI();
+            toggleLoading('reviseBtn', 'revText', 'revSpinner', false);
+            document.getElementById('feedback').value = ''; 
+        }
+
+        async function fetchAI() {
+            try {
+                const response = await fetch('/api/draft', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ history: chatHistory })
+                });
+                const data = await response.json();
+                if(data.error) throw new Error(data.error);
+
+                document.getElementById('emailSubject').innerText = "Subject: " + data.subject;
+                document.getElementById('emailBody').value = data.body;
+                document.getElementById('previewArea').style.display = 'block';
+                showStatus('Draft ready for your review!');
+            } catch(e) {
+                showStatus('Error: ' + e.message, true);
+            }
+        }
+
+        async function sendEmail() {
+            const to = document.getElementById('recipient').value;
+            const cc = document.getElementById('cc').value;
+            const bcc = document.getElementById('bcc').value;
+            const subject = document.getElementById('emailSubject').innerText.replace("Subject: ", "");
+            const body = document.getElementById('emailBody').value;
+
+            if(!to) return alert('Please specify at least one recipient in the "To" field.');
+            
+            toggleLoading('sendBtn', 'sendText', 'sendSpinner', true);
+            showStatus('Encrypting and dispatching email...');
+
+            try {
+                const response = await fetch('/api/send', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    // Now we are passing cc and bcc in the payload!
+                    body: JSON.stringify({ to, cc, bcc, subject, body }) 
+                });
+                const data = await response.json();
+                if(data.success) {
+                    showStatus('🚀 Success! Email dispatched successfully.');
+                    document.getElementById('previewArea').style.display = 'none';
+                    document.getElementById('prompt').value = ''; 
+                    document.getElementById('cc').value = ''; 
+                    document.getElementById('bcc').value = ''; 
+                } else {
+                    throw new Error(data.error);
+                }
+            } catch(e) {
+                showStatus('Failed to send: ' + e.message, true);
+            }
+            toggleLoading('sendBtn', 'sendText', 'sendSpinner', false);
+        }
+    </script>
+</body>
+</html>
